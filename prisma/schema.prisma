@@ -123,3 +123,48 @@ model GameAccount {
 
   seller User @relation(fields: [sellerId], references: [id])
 }
+
+// --- Admin Verification & Scammer Vault ---
+
+model ScammerReport {
+  id              String   @id @default(cuid())
+  status          String   @default("verified_seller") // "verified_seller" | "flagged_scammer" | "under_review"
+  sellerName      String?
+  phone           String
+  phoneNormalized String
+  email           String?
+  upiId           String?
+  game            String?
+  gameHandle      String?
+  notes           String?
+  searchableText  String   @db.Text
+  createdByEmail  String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  documents CaseDocument[]
+
+  @@index([phoneNormalized])
+  @@index([status])
+  @@index([email])
+}
+
+model CaseDocument {
+  id        String   @id @default(cuid())
+  reportId  String
+  docType   String   // "gov_id" | "ownership_mail" | "extra_proof"
+  fileName  String
+  mimeType  String
+  sizeBytes Int      // strictly enforced <= 51200 bytes (50 KB)
+  data      Bytes    // BYTEA binary storage (avoids ~37% Base64 overhead)
+  sha256    String
+  dhash     String?  // 16-char hex 64-bit perceptual difference hash
+  ocrText   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  report ScammerReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([sha256])
+  @@index([dhash])
+}

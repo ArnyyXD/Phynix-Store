@@ -5,6 +5,7 @@ import { useSession, signIn } from "next-auth/react";
 import Link from "next/link";
 import { isAdminEmail } from "../../lib/admin";
 import { getGameConfig } from "../../lib/games";
+import ScammerVaultPanel from "../../components/admin/ScammerVaultPanel";
 import styles from "./admin.module.css";
 
 // ── Community Links sub-component ──────────────────────────────────
@@ -268,6 +269,7 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [actionId, setActionId] = useState(null); // tracking loading state for a specific account action
   const [toast, setToast] = useState(null);
+  const [activeTab, setActiveTab] = useState("listings"); // "listings" | "vault" | "community"
 
   useEffect(() => {
     if (status === "authenticated" && isAdminEmail(session?.user?.email)) {
@@ -410,14 +412,47 @@ export default function AdminPage() {
         <div>
           <h1 className={styles.heading}>Admin Dashboard</h1>
           <p className={styles.subtext}>
-            Manage account listings, mark sold items, or delete listings.
+            Manage account listings, seller verification &amp; scammer vault, and community links.
           </p>
         </div>
-        <button type="button" className={styles.refreshBtn} onClick={fetchAccounts} disabled={loading}>
-          {loading ? "Refreshing..." : "🔄 Refresh"}
+        {activeTab === "listings" && (
+          <button type="button" className={styles.refreshBtn} onClick={fetchAccounts} disabled={loading}>
+            {loading ? "Refreshing..." : "🔄 Refresh"}
+          </button>
+        )}
+      </div>
+
+      {/* Admin Section Tabs */}
+      <div className={styles.adminTabs}>
+        <button
+          type="button"
+          className={`${styles.adminTabBtn} ${activeTab === "listings" ? styles.adminTabActive : ""}`}
+          onClick={() => setActiveTab("listings")}
+        >
+          📋 Account Listings ({totalCount})
+        </button>
+        <button
+          type="button"
+          className={`${styles.adminTabBtn} ${activeTab === "vault" ? styles.adminTabActive : ""}`}
+          onClick={() => setActiveTab("vault")}
+        >
+          🛡️ Scammer &amp; KYC Vault
+        </button>
+        <button
+          type="button"
+          className={`${styles.adminTabBtn} ${activeTab === "community" ? styles.adminTabActive : ""}`}
+          onClick={() => setActiveTab("community")}
+        >
+          🌐 Community Links
         </button>
       </div>
 
+      {activeTab === "vault" && <ScammerVaultPanel showToast={showToast} />}
+
+      {activeTab === "community" && <CommunityLinksPanel showToast={showToast} />}
+
+      {activeTab === "listings" && (
+        <>
       {/* Stats Cards */}
       <div className={styles.statsGrid}>
         <div className={styles.statCard}>
@@ -593,11 +628,8 @@ export default function AdminPage() {
           </table>
         </div>
       )}
-
-      {/* Community Links Management */}
-      <div style={{ marginTop: 48 }}>
-        <CommunityLinksPanel showToast={showToast} />
-      </div>
+        </>
+      )}
     </div>
   );
 }

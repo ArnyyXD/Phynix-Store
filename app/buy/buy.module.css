@@ -176,7 +176,9 @@
   flex-direction: column;
   gap: 20px;
   padding: 24px;
-  background: var(--bg-panel);
+  background: rgba(23, 13, 15, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--line);
   border-radius: 16px;
   margin-bottom: 24px;
@@ -203,6 +205,14 @@
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.sliderFilterGroup {
+  align-items: flex-start;
+}
+
+.sliderFilterGroup .filterLabel {
+  padding-top: 18px;
 }
 
 .filterLabel {
@@ -347,6 +357,9 @@
   }
   .filterLabel {
     min-width: auto;
+  }
+  .sliderFilterGroup .filterLabel {
+    padding-top: 0;
   }
   .chip {
     padding: 6px 12px;

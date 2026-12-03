@@ -607,3 +607,37 @@
     width: 100%;
   }
 }
+
+.adminTabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adminTabBtn {
+  background: var(--bg-panel);
+  border: 1px solid var(--line-bright);
+  color: var(--text-muted);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.adminTabBtn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.adminTabActive {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  box-shadow: 0 0 12px var(--accent-soft);
+}

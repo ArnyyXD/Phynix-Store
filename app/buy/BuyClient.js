@@ -1,13 +1,48 @@
 "use client";
 
-import { useMemo, useState, useEffect, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useMemo, useState, useEffect, useCallback, Suspense } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import AccountCard from "../../components/AccountCard";
+import PriceRangeSlider from "../../components/PriceRangeSlider";
 import { BUDGET_TIERS, LISTING_TYPES } from "../../lib/mockAccounts";
 import { GAMES } from "../../lib/games";
 import styles from "./buy.module.css";
 
+const MIN_PRICE = 0;
+const MAX_PRICE = 15000;
+const PRICE_STEP = 500;
+
+function snapAndClamp(val, low, high) {
+  const stepped = Math.round((val - MIN_PRICE) / PRICE_STEP) * PRICE_STEP + MIN_PRICE;
+  return Math.min(high, Math.max(low, stepped));
+}
+
+function parseInitialRange(urlMinPrice, urlMaxPrice, urlBudget) {
+  const hasMin = urlMinPrice !== null && urlMinPrice !== "" && Number.isFinite(Number(urlMinPrice));
+  const hasMax = urlMaxPrice !== null && urlMaxPrice !== "" && Number.isFinite(Number(urlMaxPrice));
+
+  if (hasMin || hasMax) {
+    let min = hasMin ? snapAndClamp(Number(urlMinPrice), MIN_PRICE, MAX_PRICE - PRICE_STEP) : MIN_PRICE;
+    const max = hasMax ? snapAndClamp(Number(urlMaxPrice), MIN_PRICE + PRICE_STEP, MAX_PRICE) : MAX_PRICE;
+    if (min > max - PRICE_STEP) {
+      min = Math.max(MIN_PRICE, max - PRICE_STEP);
+    }
+    return [min, max];
+  }
+
+  if (urlBudget) {
+    const tier = BUDGET_TIERS.find((b) => b.id === urlBudget);
+    if (tier) {
+      return [tier.min, tier.max];
+    }
+  }
+
+  return [MIN_PRICE, MAX_PRICE];
+}
+
 function BuyClientContent({ initialAccounts }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const urlGame = searchParams.get("game");
   const urlBudget = searchParams.get("budget");
@@ -18,16 +53,88 @@ function BuyClientContent({ initialAccounts }) {
 
   const [query, setQuery] = useState("");
   const [activeGame, setActiveGame] = useState(urlGame || null);
-  const [activeBudget, setActiveBudget] = useState(urlBudget || null);
+  const [priceRange, setPriceRange] = useState(() =>
+    parseInitialRange(urlMinPrice, urlMaxPrice, urlBudget)
+  );
   const [activeType, setActiveType] = useState(null);
   const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
-    if (urlGame) setActiveGame(urlGame);
-    if (urlBudget) setActiveBudget(urlBudget);
-  }, [urlGame, urlBudget]);
+    setActiveGame(urlGame || null);
+  }, [urlGame]);
+
+  useEffect(() => {
+    setPriceRange(parseInitialRange(urlMinPrice, urlMaxPrice, urlBudget));
+  }, [urlMinPrice, urlMaxPrice, urlBudget]);
+
+  const syncUrlParams = useCallback(
+    (updates) => {
+      const params = new URLSearchParams(searchParams.toString());
+      Object.entries(updates).forEach(([key, val]) => {
+        if (val === null || val === undefined || val === "") {
+          params.delete(key);
+        } else {
+          params.set(key, String(val));
+        }
+      });
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
+  );
+
+  const activeBudget = useMemo(() => {
+    const matched = BUDGET_TIERS.find(
+      (b) => b.min === priceRange[0] && b.max === priceRange[1]
+    );
+    return matched ? matched.id : null;
+  }, [priceRange]);
+
+  const handleToggleGame = useCallback(
+    (gameId) => {
+      const nextGame = activeGame === gameId ? null : gameId;
+      setActiveGame(nextGame);
+      syncUrlParams({ game: nextGame });
+    },
+    [activeGame, syncUrlParams]
+  );
+
+  const handleToggleBudget = useCallback(
+    (tier) => {
+      const isSelected = activeBudget === tier.id;
+      const nextRange = isSelected ? [MIN_PRICE, MAX_PRICE] : [tier.min, tier.max];
+      setPriceRange(nextRange);
+      syncUrlParams({
+        minPrice: nextRange[0] > MIN_PRICE ? nextRange[0] : null,
+        maxPrice: nextRange[1] < MAX_PRICE ? nextRange[1] : null,
+        budget: null,
+      });
+    },
+    [activeBudget, syncUrlParams]
+  );
+
+  const handlePriceChangeEnd = useCallback(
+    ([nextMin, nextMax]) => {
+      syncUrlParams({
+        minPrice: nextMin > MIN_PRICE ? nextMin : null,
+        maxPrice: nextMax < MAX_PRICE ? nextMax : null,
+        budget: null,
+      });
+    },
+    [syncUrlParams]
+  );
+
+  const handlePriceReset = useCallback(() => {
+    setPriceRange([MIN_PRICE, MAX_PRICE]);
+    syncUrlParams({
+      minPrice: null,
+      maxPrice: null,
+      budget: null,
+    });
+  }, [syncUrlParams]);
 
   const filtered = useMemo(() => {
+    const [minPrice, maxPrice] = priceRange;
     const result = accounts.filter((acc) => {
       const matchesQuery =
         query.trim() === "" ||
@@ -36,17 +143,9 @@ function BuyClientContent({ initialAccounts }) {
 
       const matchesGame = !activeGame || acc.game === activeGame;
 
-      let matchesBudget = true;
-      if (activeBudget) {
-        const budget = BUDGET_TIERS.find((b) => b.id === activeBudget);
-        if (budget) {
-          matchesBudget = acc.price >= budget.min && acc.price <= budget.max;
-        }
-      } else if (urlMinPrice || urlMaxPrice) {
-        const min = urlMinPrice ? Number(urlMinPrice) : 0;
-        const max = urlMaxPrice ? Number(urlMaxPrice) : Infinity;
-        matchesBudget = acc.price >= min && acc.price <= max;
-      }
+      const matchesMin = acc.price >= minPrice;
+      const matchesMax = maxPrice >= MAX_PRICE ? true : acc.price <= maxPrice;
+      const matchesBudget = matchesMin && matchesMax;
 
       const matchesType = !activeType || acc.listingType === activeType;
 
@@ -61,7 +160,7 @@ function BuyClientContent({ initialAccounts }) {
     }
 
     return sorted;
-  }, [accounts, query, activeGame, activeBudget, urlMinPrice, urlMaxPrice, activeType, sortBy]);
+  }, [accounts, query, activeGame, priceRange, activeType, sortBy]);
 
   return (
     <div className={styles.page}>
@@ -89,7 +188,7 @@ function BuyClientContent({ initialAccounts }) {
               <button
                 key={tier.id}
                 type="button"
-                onClick={() => setActiveBudget(isSelected ? null : tier.id)}
+                onClick={() => handleToggleBudget(tier)}
                 className={`${styles.budgetCard} ${isSelected ? styles.budgetCardActive : ""}`}
               >
                 <div className={styles.budgetCardTop}>
@@ -138,7 +237,7 @@ function BuyClientContent({ initialAccounts }) {
                     ? `${styles.chip} ${styles.chipActive}`
                     : styles.chip
                 }
-                onClick={() => setActiveGame(activeGame === g.id ? null : g.id)}
+                onClick={() => handleToggleGame(g.id)}
               >
                 {g.label}
               </button>
@@ -158,14 +257,25 @@ function BuyClientContent({ initialAccounts }) {
                     ? `${styles.chip} ${styles.chipActive}`
                     : styles.chip
                 }
-                onClick={() =>
-                  setActiveBudget(activeBudget === tier.id ? null : tier.id)
-                }
+                onClick={() => handleToggleBudget(tier)}
               >
                 {tier.label}
               </button>
             ))}
           </div>
+        </div>
+
+        <div className={`${styles.filterGroup} ${styles.sliderFilterGroup}`}>
+          <span className={styles.filterLabel}>Price</span>
+          <PriceRangeSlider
+            min={MIN_PRICE}
+            max={MAX_PRICE}
+            step={PRICE_STEP}
+            value={priceRange}
+            onChange={setPriceRange}
+            onChangeEnd={handlePriceChangeEnd}
+            onReset={handlePriceReset}
+          />
         </div>
 
         <div className={styles.filterGroup}>

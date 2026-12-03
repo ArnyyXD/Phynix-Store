@@ -1,0 +1,674 @@
+.vaultRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 24px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 700px;
+}
+
+/* ── Neon 200 MB Storage Quota Meter ── */
+.quotaBarCard {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.quotaRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.quotaLabel {
+  color: var(--text-muted);
+}
+
+.quotaNumbers {
+  font-family: var(--font-display);
+  color: var(--accent-bright);
+  letter-spacing: 0.04em;
+}
+
+.quotaTrack {
+  height: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.quotaFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-bright) 100%);
+  border-radius: 999px;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* ── Add Record Form ── */
+.formCard {
+  background: var(--bg-panel);
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.formHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.formTitle {
+  font-size: 19px;
+  color: var(--text);
+}
+
+.limitBadge {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.input,
+.textarea,
+.statusSelect,
+.inlineSelect {
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  width: 100%;
+}
+
+.input:focus,
+.textarea:focus,
+.statusSelect:focus,
+.inlineSelect:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.splitRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.uploadGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.uploadSlot {
+  background: rgba(10, 8, 8, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.uploadSlotHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.uploadSub {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.dropLabel {
+  border: 1px dashed var(--line-bright);
+  border-radius: 8px;
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.dropLabel:hover {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.selectedDocBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--teal);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.selectedDocInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.selectedName {
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.selectedMeta {
+  font-size: 11px;
+  color: var(--teal);
+}
+
+.clearDocBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  padding: 4px;
+}
+
+.formError {
+  margin-top: 14px;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.formActions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Search Card ── */
+.searchCard {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.searchHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.searchTitle {
+  font-size: 17px;
+  color: var(--text);
+}
+
+.searchHint {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.searchForm {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 240px;
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 11px 14px;
+  font-size: 14px;
+  outline: none;
+}
+
+.searchInput:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.statusSelect {
+  width: 170px;
+}
+
+.imageSearchBtn {
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: var(--font-display);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.imageSearchBtn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.resetBtn {
+  background: transparent;
+  border: 1px solid var(--line-bright);
+  color: var(--text-muted);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.resetBtn:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.activeImageSearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.queryThumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+.queryMeta {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── Results List ── */
+.resultsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resultCard {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resultTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.resultIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+
+.badgeVerified {
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid rgba(51, 214, 182, 0.35);
+}
+
+.badgeScammer {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(240, 85, 108, 0.45);
+}
+
+.badgeReview {
+  background: var(--ember-soft);
+  color: var(--ember);
+  border: 1px solid rgba(255, 138, 61, 0.4);
+}
+
+.resultPhone {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--text);
+}
+
+.resultName {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.resultActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inlineSelect {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.deleteBtn {
+  background: var(--danger-soft);
+  border: 1px solid rgba(240, 85, 108, 0.35);
+  color: var(--danger);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.reasonRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reasonChip {
+  font-size: 12px;
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.metaGrid {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.notes {
+  font-size: 13px;
+  color: #d6c7c5;
+  line-height: 1.45;
+  background: rgba(10, 8, 8, 0.45);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.docRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.docChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: var(--text);
+  font-size: 13px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.docChip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.docChipType {
+  font-family: var(--font-display);
+  color: var(--text);
+}
+
+.docChipMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.emptyBox {
+  background: var(--bg-panel);
+  border: 1px dashed var(--line-bright);
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+/* ── Modals (50 KB Warning Popup & Document Preview) ── */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modalCard {
+  max-width: 440px;
+  width: 100%;
+  background: var(--bg-panel-raised);
+  border: 1px solid var(--danger);
+  border-radius: 14px;
+  padding: 26px 24px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 24px var(--danger-soft);
+}
+
+.modalIcon {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.modalTitle {
+  font-size: 22px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.modalBody {
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.modalHighlight {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.modalSub {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.previewModal {
+  max-width: 760px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-panel);
+  border: 1px solid var(--line-bright);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.previewHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.previewTitle {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--text);
+}
+
+.previewMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.closeBtn {
+  background: var(--bg);
+  border: 1px solid var(--line-bright);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.previewImg {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+
+.nonImageBox {
+  padding: 32px;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.ocrBox {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.ocrLabel {
+  display: block;
+  font-size: 12px;
+  color: var(--accent-bright);
+  font-family: var(--font-display);
+  margin-bottom: 4px;
+}
+
+.ocrContent {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .formGrid,
+  .uploadGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statusSelect {
+    width: 100%;
+  }
+}
